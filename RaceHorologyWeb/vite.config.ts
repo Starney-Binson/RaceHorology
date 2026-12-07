@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -13,6 +14,13 @@ export default defineConfig({
     // The MSBuild target in RaceHorology.csproj passes the output folder via RH_WEB_OUTDIR
     outDir: process.env.RH_WEB_OUTDIR ?? 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      // Two pages: the web client at / and the video overlay for OBS at /overlay/
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        overlay: fileURLToPath(new URL('./overlay/index.html', import.meta.url)),
+      },
+    },
   },
   server: {
     proxy: {

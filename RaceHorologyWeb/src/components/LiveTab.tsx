@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import Form from 'react-bootstrap/Form'
 import Table from 'react-bootstrap/Table'
 import { currentRunIndex, type LiveData } from '../api/liveData'
-import type { GroupedData, MetaData, Participant, RaceResultRuntime } from '../api/types'
+import { findEntry } from '../api/results'
+import type { MetaData, Participant, RaceResultRuntime } from '../api/types'
 import { position, startNumber } from './format'
 import GroupedTable from './GroupedTable'
 import { NameCell, NameHeader, ShortHeader } from './participantColumns'
@@ -11,16 +12,6 @@ import { useCompactLevel } from './useCompactLevel'
 
 /** Number of participants of the same group in a row after which the race result follows that group */
 const AUTO_FILTER_FINISHERS = 3
-
-/** Finds the entry of a participant in a grouped list; returns the group name and the entry */
-function findEntry<T extends Participant>(data: GroupedData<T> | undefined, p: Participant): [string, T] | undefined {
-  for (const [group, entries] of Object.entries(data ?? {})) {
-    const entry = entries.find((e) => e.StartNumber === p.StartNumber)
-    if (entry)
-      return [group, entry]
-  }
-  return undefined
-}
 
 interface LiveRow {
   participant: Participant

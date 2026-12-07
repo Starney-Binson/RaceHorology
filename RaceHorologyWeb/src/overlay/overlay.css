@@ -1,0 +1,258 @@
+/*
+ * Video overlay, laid out for 1920x1080 (OBS browser source). The page background stays transparent so OBS
+ * shows the camera feed below. All sizes are in em, so the URL parameter "scale" scales the whole overlay.
+ * Only fonts installed on Windows are used: the overlay must work without internet access.
+ */
+:root {
+  --rh-ov-bg: rgba(12, 24, 44, 0.9);
+  --rh-ov-bg-light: rgba(30, 48, 78, 0.92);
+  --rh-ov-fg: #ffffff;
+  --rh-ov-fg-dim: #b5c3d6;
+  --rh-ov-accent: #e30613;
+  --rh-ov-time-bg: #f4f6f9;
+  --rh-ov-time-fg: #0c182c;
+  --rh-ov-leader: #1fa65a;
+  --rh-ov-behind: #d7262f;
+  --rh-ov-highlight: rgba(227, 6, 19, 0.85);
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.rh-overlay {
+  position: fixed;
+  inset: 0;
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-size: calc(30px * var(--rh-ov-scale, 1));
+  color: var(--rh-ov-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lower third and ranking, stacked at the bottom left (inside the title safe area) */
+.rh-ov-stack {
+  position: absolute;
+  left: 3.2em;
+  bottom: 2.6em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+/* ---------- Lower third ---------- */
+
+.rh-ov-lowerthird {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  animation: rh-ov-slide-in 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rh-ov-bar {
+  display: flex;
+  align-items: stretch;
+  height: 2.4em;
+  box-shadow: 0 0.15em 0.6em rgba(0, 0, 0, 0.35);
+}
+
+.rh-ov-bib {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4em;
+  padding: 0 0.3em;
+  background: var(--rh-ov-accent);
+  font-weight: 700;
+  font-size: 1.05em;
+}
+
+.rh-ov-person {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 13em;
+  padding: 0 0.9em;
+  background: var(--rh-ov-bg);
+  line-height: 1.15;
+}
+
+.rh-ov-name {
+  font-size: 1em;
+  white-space: nowrap;
+}
+
+.rh-ov-lastname {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.rh-ov-origin {
+  font-size: 0.62em;
+  color: var(--rh-ov-fg-dim);
+  white-space: nowrap;
+}
+
+.rh-ov-time {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 4.4em;
+  padding: 0 0.6em;
+  background: var(--rh-ov-time-bg);
+  color: var(--rh-ov-time-fg);
+  font-weight: 700;
+  font-size: 1.05em;
+}
+
+.rh-ov-unofficial {
+  opacity: 0.6;
+}
+
+.rh-ov-out {
+  color: var(--rh-ov-behind);
+  text-transform: uppercase;
+  font-size: 0.85em;
+}
+
+.rh-ov-rank,
+.rh-ov-diff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  animation: rh-ov-pop-in 300ms ease-out both;
+}
+
+.rh-ov-rank {
+  min-width: 2.4em;
+  background: var(--rh-ov-bg-light);
+  font-size: 1.05em;
+}
+
+.rh-ov-rank.rh-ov-leader {
+  background: var(--rh-ov-leader);
+}
+
+.rh-ov-diff {
+  padding: 0 0.6em;
+  background: var(--rh-ov-behind);
+}
+
+.rh-ov-info {
+  margin-left: 2.4em;
+  padding: 0.15em 0.9em;
+  background: var(--rh-ov-bg-light);
+  font-size: 0.6em;
+  color: var(--rh-ov-fg-dim);
+  animation: rh-ov-pop-in 300ms ease-out both;
+}
+
+/* ---------- Ranking ---------- */
+
+.rh-ov-ranking {
+  min-width: 26em;
+  font-size: 0.8em;
+  background: var(--rh-ov-bg);
+  box-shadow: 0 0.15em 0.6em rgba(0, 0, 0, 0.35);
+  animation: rh-ov-rise-in 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rh-ov-ranking-title {
+  display: flex;
+  gap: 0.6em;
+  padding: 0.35em 0.75em;
+  background: var(--rh-ov-accent);
+  font-size: 0.8em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rh-ov-ranking-group::after {
+  content: '·';
+  margin-left: 0.6em;
+}
+
+.rh-ov-ranking-row {
+  display: grid;
+  grid-template-columns: 2.2em minmax(9em, 1fr) minmax(6em, auto) 4.4em 3.8em;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.28em 0.75em;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.rh-ov-ranking-row.rh-ov-current {
+  background: var(--rh-ov-highlight);
+}
+
+.rh-ov-ranking-pos {
+  font-weight: 700;
+  text-align: right;
+}
+
+.rh-ov-ranking-club {
+  font-size: 0.8em;
+  color: var(--rh-ov-fg-dim);
+}
+
+.rh-ov-current .rh-ov-ranking-club {
+  color: var(--rh-ov-fg);
+}
+
+.rh-ov-ranking-time {
+  font-weight: 700;
+  text-align: right;
+}
+
+.rh-ov-ranking-diff {
+  font-size: 0.85em;
+  text-align: right;
+  color: var(--rh-ov-fg-dim);
+}
+
+.rh-ov-current .rh-ov-ranking-diff {
+  color: var(--rh-ov-fg);
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes rh-ov-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-2em);
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 -1em -1em 0);
+  }
+}
+
+@keyframes rh-ov-pop-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rh-ov-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(1em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

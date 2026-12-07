@@ -75,49 +75,68 @@ function liveDataUrl(): string {
   return `${protocol}//${window.location.host}/api/LiveData`
 }
 
+export interface LiveDataHandlers {
+  onMessage: (message: LiveDataMessage) => void
+  onStatus: (status: ConnectionStatus) => void
+}
+
 /**
- * Connects to the WebSocket /api/LiveData and keeps the pushed live data.
+ * Connects to the WebSocket /api/LiveData and passes every pushed message on.
  * Reconnects automatically if the connection is lost (e.g. RaceHorology restarted).
+ * @returns Function that closes the connection
  */
+export function connectLiveData({ onMessage, onStatus }: LiveDataHandlers): () => void {
+  let socket: WebSocket | null = null
+  let reconnectTimer: number | undefined
+  let disposed = false
+
+  const connect = () => {
+    onStatus('connecting')
+    socket = new WebSocket(liveDataUrl())
+    socket.onopen = () => {
+      onStatus('connected')
+      // Any message makes the server send the current state of all lists
+      socket?.send('init')
+    }
+    socket.onmessage = (e: MessageEvent<string>) => {
+      let message: LiveDataMessage
+      try {
+        message = JSON.parse(e.data) as LiveDataMessage
+      } catch {
+        // Ignore malformed messages
+        return
+      }
+      onMessage(message)
+    }
+    socket.onclose = () => {
+      if (disposed)
+        return
+      onStatus('disconnected')
+      reconnectTimer = window.setTimeout(connect, RECONNECT_DELAY_MS)
+    }
+  }
+
+  connect()
+
+  return () => {
+    disposed = true
+    window.clearTimeout(reconnectTimer)
+    socket?.close()
+  }
+}
+
+/** Keeps the live data pushed via the WebSocket /api/LiveData */
 export function useLiveData(): LiveData {
   const [state, dispatch] = useReducer(reducer, initialState)
 
-  useEffect(() => {
-    let socket: WebSocket | null = null
-    let reconnectTimer: number | undefined
-    let disposed = false
-
-    const connect = () => {
-      dispatch({ kind: 'status', status: 'connecting' })
-      socket = new WebSocket(liveDataUrl())
-      socket.onopen = () => {
-        dispatch({ kind: 'status', status: 'connected' })
-        // Any message makes the server send the current state of all lists
-        socket?.send('init')
-      }
-      socket.onmessage = (e: MessageEvent<string>) => {
-        try {
-          dispatch({ kind: 'message', message: JSON.parse(e.data) as LiveDataMessage })
-        } catch {
-          // Ignore malformed messages
-        }
-      }
-      socket.onclose = () => {
-        if (disposed)
-          return
-        dispatch({ kind: 'status', status: 'disconnected' })
-        reconnectTimer = window.setTimeout(connect, RECONNECT_DELAY_MS)
-      }
-    }
-
-    connect()
-
-    return () => {
-      disposed = true
-      window.clearTimeout(reconnectTimer)
-      socket?.close()
-    }
-  }, [])
+  useEffect(
+    () =>
+      connectLiveData({
+        onMessage: (message) => dispatch({ kind: 'message', message }),
+        onStatus: (status) => dispatch({ kind: 'status', status }),
+      }),
+    [],
+  )
 
   return state
 }

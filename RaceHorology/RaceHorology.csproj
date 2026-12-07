@@ -621,7 +621,7 @@
     <Exec Command="npm run build" WorkingDirectory="$(WebClientDir)" EnvironmentVariables="RH_WEB_OUTDIR=$(WebClientOutDir)" />
   </Target>
   <ItemGroup>
-    <WebClientSource Include="$(WebClientDir)src\**\*;$(WebClientDir)public\**\*;$(WebClientDir)index.html;$(WebClientDir)vite.config.ts;$(WebClientDir)tsconfig*.json;$(WebClientDir)package.json;$(WebClientDir)package-lock.json" />
+    <WebClientSource Include="$(WebClientDir)src\**\*;$(WebClientDir)public\**\*;$(WebClientDir)index.html;$(WebClientDir)overlay\**\*;$(WebClientDir)vite.config.ts;$(WebClientDir)tsconfig*.json;$(WebClientDir)package.json;$(WebClientDir)package-lock.json" />
   </ItemGroup>
   <!-- Static wildcards are evaluated before the build, so the build output is added as Content here -->
   <Target Name="WebClientAddContent" BeforeTargets="BeforeBuild" DependsOnTargets="WebClientBuild" Condition="'$(SkipWebBuild)' != 'true'">
